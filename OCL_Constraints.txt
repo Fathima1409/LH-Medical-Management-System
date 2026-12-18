@@ -9,7 +9,7 @@ inv ValidPatientID:
 
 context Patient
 inv ValidPatientName:
-    patientName <> ''
+    self.name <> ''
 
 -- Rule 3: Valid Appointment Status
 
