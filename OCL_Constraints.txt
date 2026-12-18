@@ -1,0 +1,53 @@
+
+-- Rule 1: Valid Patient ID
+
+context Patient
+inv ValidPatientID:
+    patientID > 0
+
+-- Rule 2: Valid Patient Name
+
+context Patient
+inv ValidPatientName:
+    patientName <> ''
+
+-- Rule 3: Valid Appointment Status
+
+context AppointmentRequest
+inv ValidAppointmentStatus:
+    Set{'Pending', 'Confirmed', 'Unavailable', 'Cancelled'}
+    ->includes(requestStatus)
+
+-- Rule 4: Valid Treatment Course Status
+
+context TreatmentCourse
+inv ValidCourseStatus:
+    Set{'Pending', 'Active', 'Completed', 'Cancelled'}
+    ->includes(status)
+
+-- Rule 5: Minimum Treatment Requirement
+
+context TreatmentCourse
+inv MinimumTreatment:
+    self.treatments->notEmpty()
+
+-- Rule 6: Appointment Status Update
+
+context AppointmentRequest::updateStatus(newStatus : String)
+
+pre ValidStatus:
+    Set{'Pending', 'Confirmed', 'Unavailable', 'Cancelled'}
+    ->includes(newStatus)
+
+post StatusUpdated:
+    self.requestStatus = newStatus
+
+-- Rule 7: Starting a Treatment Course
+
+context TreatmentCourse::startCourse()
+
+pre TreatmentRequired:
+    self.treatments->notEmpty()
+
+post CourseStarted:
+    self.status = 'Active'
